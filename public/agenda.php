@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-// PAQ-6: la agenda ahora es personal (se quitó la vista "todas las de demostración").
+
 $usuario = requerir_login();
 $uid = (int) $usuario['id'];
 $hoy = date('Y-m-d');
@@ -17,7 +17,7 @@ $grupos = [
     'todas' => $todas,
 ];
 
-// PAQ-10: sesiones completadas en las que YO fui el estudiante y todavía no dejé reseña.
+
 $sinResena = count(array_filter($todas, fn($s) => (int) $s['estudiante_id'] === $uid
     && $s['estado_efectivo'] === 'completada' && $s['resena_id'] === null));
 

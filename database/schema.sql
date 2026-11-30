@@ -7,13 +7,16 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre TEXT NOT NULL,
     correo TEXT NOT NULL UNIQUE,
-    ocupacion TEXT NOT NULL DEFAULT 'Autodidacta / Profesional',
-    experiencia TEXT NOT NULL DEFAULT 'Intermedio',
+    ocupacion TEXT NOT NULL DEFAULT '',
+    experiencia TEXT NOT NULL DEFAULT '',
+    nivel_educativo TEXT NOT NULL DEFAULT 'Preparatoria' CHECK (nivel_educativo IN ('Primaria', 'Secundaria', 'Preparatoria', 'Universidad', 'Otro')),
+    nivel_otro TEXT NOT NULL DEFAULT '',
     rol TEXT NOT NULL DEFAULT 'ambos' CHECK (rol IN ('estudiante', 'mentor', 'ambos')),
     biografia TEXT DEFAULT '',
     modalidad TEXT NOT NULL DEFAULT 'Ambas' CHECK (modalidad IN ('Presencial', 'Virtual', 'Ambas')),
     ubicacion TEXT NOT NULL DEFAULT 'Remoto / Online',
-    calificacion_promedio REAL NOT NULL DEFAULT 5.0 CHECK (calificacion_promedio >= 1.0 AND calificacion_promedio <= 5.0),
+    telefono TEXT NOT NULL DEFAULT '',
+    tarifa_hora INTEGER NOT NULL DEFAULT 0 CHECK (tarifa_hora >= 0),
     password_hash TEXT NOT NULL,
     creado_en TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
@@ -24,7 +27,7 @@ CREATE TABLE IF NOT EXISTS habilidades (
     usuario_id INTEGER NOT NULL,
     materia TEXT NOT NULL,
     area TEXT NOT NULL DEFAULT 'General',
-    nivel TEXT NOT NULL DEFAULT 'Avanzado' CHECK (nivel IN ('Intermedio', 'Avanzado', 'Especialista')),
+    nivel TEXT NOT NULL DEFAULT 'Preparatoria' CHECK (nivel IN ('Primaria', 'Secundaria', 'Preparatoria', 'Universidad', 'Todos los niveles')),
     descripcion_tema TEXT NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
@@ -82,6 +85,22 @@ CREATE TABLE IF NOT EXISTS sesiones (
     FOREIGN KEY (estudiante_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
+-- 6. Reseñas (una por sesión completada)
+CREATE TABLE IF NOT EXISTS resenas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sesion_id INTEGER NOT NULL UNIQUE,
+    mentor_id INTEGER NOT NULL,
+    estudiante_id INTEGER NOT NULL,
+    calificacion INTEGER CHECK (calificacion BETWEEN 1 AND 5),
+    comentario TEXT NOT NULL DEFAULT '' CHECK (length(comentario) <= 500),
+    creado_en TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    CHECK (calificacion IS NOT NULL OR comentario <> ''),
+    FOREIGN KEY (sesion_id) REFERENCES sesiones(id) ON DELETE CASCADE,
+    FOREIGN KEY (mentor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (estudiante_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_resenas_mentor ON resenas(mentor_id);
 CREATE INDEX IF NOT EXISTS idx_habilidades_materia ON habilidades(materia);
 CREATE INDEX IF NOT EXISTS idx_solicitudes_mentor_fecha ON solicitudes(mentor_id, fecha_sesion, hora_inicio);
 CREATE INDEX IF NOT EXISTS idx_sesiones_mentor_horario ON sesiones(mentor_id, fecha_sesion, hora_inicio, estado);
