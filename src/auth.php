@@ -124,7 +124,7 @@ function registrar_nuevo_usuario(array $datos): array
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmtInsert = db()->prepare("
         INSERT INTO usuarios (nombre, correo, ocupacion, experiencia, nivel_educativo, 
-        'nivel_otro, rol, biografia, modalidad, ubicacion, telefono, password_hash)
+        nivel_otro, rol, biografia, modalidad, ubicacion, telefono, password_hash)
         VALUES (:nombre, :correo, :ocupacion, :experiencia, :nivel, :nivel_otro, :rol, 
         '', :modalidad, :ubicacion, :telefono, :hash)
     ");
