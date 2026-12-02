@@ -339,6 +339,13 @@ function obtener_mentor_por_id(int $mentorId): ?array
     return $mentor;
 }
 
+/** Indica si la fecha y hora de inicio ya llegaron (misma regla que al crear una solicitud). */
+function horario_ya_inicio(string $fecha, string $horaInicio): bool
+{
+    $hoy = date('Y-m-d');
+    return $fecha < $hoy || ($fecha === $hoy && $horaInicio <= date('H:i'));
+}
+
 function tiene_conflicto_horario(int $usuarioId, string $fecha, string $horaInicio, string $horaFin, int $excluirSolicitudId = 0): bool
 {
     $stmt = db()->prepare("
@@ -551,9 +558,9 @@ function responder_solicitud(int $solicitudId, int $mentorId, string $accion): a
             return ['exito' => true, 'mensaje' => 'Solicitud rechazada. El horario quedó libre para otras solicitudes.'];
         }
 
-        if ($sol['fecha_sesion'] < date('Y-m-d')) {
+        if (horario_ya_inicio($sol['fecha_sesion'], $sol['hora_inicio'])) {
             $pdo->exec('ROLLBACK');
-            return resultado_error('La fecha de esta solicitud ya pasó; no se puede aceptar.');
+            return resultado_error('El horario de esta solicitud ya pasó; no se puede aceptar. Puedes rechazarla.');
         }
         if (tiene_conflicto_horario($mentorId, $sol['fecha_sesion'], $sol['hora_inicio'], $sol['hora_fin'], $solicitudId)) {
             $pdo->exec('ROLLBACK');
@@ -674,9 +681,7 @@ function completar_sesion(int $solicitudId, int $mentorId, string $notas): array
             $pdo->exec('ROLLBACK');
             return resultado_error('Solo se pueden completar sesiones aceptadas y programadas.');
         }
-        $yaInicio = $sol['fecha_sesion'] < date('Y-m-d')
-            || ($sol['fecha_sesion'] === date('Y-m-d') && $sol['hora_inicio'] <= date('H:i'));
-        if (!$yaInicio) {
+        if (!horario_ya_inicio($sol['fecha_sesion'], $sol['hora_inicio'])) {
             $pdo->exec('ROLLBACK');
             return resultado_error('La sesión aún no ha iniciado; no se puede marcar como completada.');
         }
