@@ -629,13 +629,24 @@ function cancelar_solicitud(int $solicitudId, int $usuarioId): array
     $pdo = db();
     $pdo->exec('BEGIN IMMEDIATE');
     try {
-        $stmt = $pdo->prepare("SELECT * FROM solicitudes WHERE id = :id AND (estudiante_id = :uid OR mentor_id = :uid)");
+        $stmt = $pdo->prepare("
+            SELECT s.*, ses.estado AS estado_sesion
+            FROM solicitudes s
+            LEFT JOIN sesiones ses ON ses.solicitud_id = s.id
+            WHERE s.id = :id AND (s.estudiante_id = :uid OR s.mentor_id = :uid)
+        ");
         $stmt->execute([':id' => $solicitudId, ':uid' => $usuarioId]);
         $sol = $stmt->fetch();
 
         if (!$sol) {
             $pdo->exec('ROLLBACK');
             return resultado_error('Solicitud no encontrada.');
+        }
+
+        // Al completar una sesión la solicitud sigue como "aceptada"; el cierre se guarda en "sesiones".
+        if ($sol['estado_sesion'] === 'completada') {
+            $pdo->exec('ROLLBACK');
+            return resultado_error('Esta sesión ya se completó; no se puede cancelar.');
         }
 
         if ($sol['estado'] === 'pendiente') {
