@@ -96,11 +96,6 @@ function lista_areas(): array
     return array_keys(definir_categorias());
 }
 
-function etiqueta_tarifa(int $tarifa): string
-{
-    return $tarifa <= 0 ? 'Gratis' : '$' . number_format($tarifa) . ' / hr';
-}
-
 function formatear_experiencia(int $anios): string
 {
     if ($anios <= 0) {
@@ -221,7 +216,6 @@ function buscar_mentores(string $busqueda = '', string $materia = '', string $mo
             u.biografia,
             u.modalidad,
             u.ubicacion,
-            u.tarifa_hora,
             " . SQL_CALIFICACION_MENTOR . "
         FROM usuarios u
         INNER JOIN habilidades h ON h.usuario_id = u.id
@@ -317,7 +311,7 @@ function obtener_disponibilidades_por_mentor(int $mentorId): array
 function obtener_mentor_por_id(int $mentorId): ?array
 {
     $stmt = db()->prepare("
-        SELECT u.id, u.nombre, u.ocupacion, u.experiencia, u.rol, u.biografia, u.modalidad, u.ubicacion, u.tarifa_hora,
+        SELECT u.id, u.nombre, u.ocupacion, u.experiencia, u.rol, u.biografia, u.modalidad, u.ubicacion,
                " . SQL_CALIFICACION_MENTOR . "
         FROM usuarios u
         WHERE u.id = :id AND u.rol IN ('mentor', 'ambos')
@@ -816,7 +810,6 @@ function actualizar_perfil_mentor(int $usuarioId, array $datos): array
     $modalidad = (string) ($datos['modalidad'] ?? 'Ambas');
     $ubicacion = trim((string) ($datos['ubicacion'] ?? ''));
     $telefono = normalizar_telefono((string) ($datos['telefono'] ?? ''));
-    $tarifa = (int) ($datos['tarifa_hora'] ?? 0);
 
     if (longitud_texto($titular) < 3 || longitud_texto($titular) > 120) {
         return resultado_error('El titular del perfil debe tener entre 3 y 120 caracteres (ej. "Ing. en Sistemas & Tutor de Matemáticas").');
@@ -833,9 +826,6 @@ function actualizar_perfil_mentor(int $usuarioId, array $datos): array
     if ($telefono === null) {
         return resultado_error('El teléfono solo puede contener números, espacios, +, paréntesis y guiones (8 a 20 caracteres).');
     }
-    if ($tarifa < 0 || $tarifa > 5000) {
-        return resultado_error('La tarifa por hora debe estar entre 0 (gratis) y 5000.');
-    }
     if ($modalidad === 'Virtual' || $ubicacion === '') {
         $ubicacion = 'Remoto / Online';
     }
@@ -843,13 +833,13 @@ function actualizar_perfil_mentor(int $usuarioId, array $datos): array
     $stmt = db()->prepare("
         UPDATE usuarios
         SET ocupacion = :ocupacion, biografia = :bio, experiencia = :exp, modalidad = :mod,
-            ubicacion = :ubi, telefono = :tel, tarifa_hora = :tarifa
+            ubicacion = :ubi, telefono = :tel
         WHERE id = :id AND rol IN ('mentor', 'ambos')
     ");
     $stmt->execute([
         ':ocupacion' => $titular, ':bio' => $biografia, ':exp' => formatear_experiencia($anios),
         ':mod' => $modalidad, ':ubi' => recortar_texto($ubicacion, 80), ':tel' => $telefono,
-        ':tarifa' => $tarifa, ':id' => $usuarioId,
+        ':id' => $usuarioId,
     ]);
 
     return ['exito' => true, 'mensaje' => 'Perfil actualizado.'];

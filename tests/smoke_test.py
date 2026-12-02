@@ -198,9 +198,9 @@ geo = re.search(r'Geometría Básica.*?name="habilidad_id" value="(\d+)"', ph, r
 r = panel({"accion":"eliminar_materia","habilidad_id":geo}); check("elimina materia sin historial (Geometría)", "Materia eliminada" in flash_text(r.text), flash_text(r.text))
 did = re.findall(r'accion" value="eliminar_horario">\s*<input type="hidden" name="disponibilidad_id" value="(\d+)"', m.get(B+"/panel.php").text)
 r = panel({"accion":"eliminar_horario","disponibilidad_id":did[0]}); check("eliminar horario (baja logica)", "Horario eliminado" in flash_text(r.text))
-r = panel({"accion":"guardar_perfil","ocupacion":"Tutor","biografia":"x"*601,"anios_experiencia":"5","tarifa_hora":"100","modalidad":"Ambas","ubicacion":"CDMX","telefono":"55 5555 5555"}); check("bio >600 rechazada", "600" in flash_text(r.text))
-r = panel({"accion":"guardar_perfil","ocupacion":"Tutor de Mate y Código","biografia":"Doy clases claras.","anios_experiencia":"6","tarifa_hora":"175","modalidad":"Ambas","ubicacion":"CDMX","telefono":"55 5555 5555"}); check("guardar perfil ok", "Perfil actualizado" in flash_text(r.text))
-r = s.get(B+"/"); check("perfil nuevo en catalogo ($175 / hr, 6 años)", "$175 / hr" in r.text and "6 años de experiencia" in r.text)
+r = panel({"accion":"guardar_perfil","ocupacion":"Tutor","biografia":"x"*601,"anios_experiencia":"5","modalidad":"Ambas","ubicacion":"CDMX","telefono":"55 5555 5555"}); check("bio >600 rechazada", "600" in flash_text(r.text))
+r = panel({"accion":"guardar_perfil","ocupacion":"Tutor de Mate y Código","biografia":"Doy clases claras.","anios_experiencia":"6","modalidad":"Ambas","ubicacion":"CDMX","telefono":"55 5555 5555"}); check("guardar perfil ok", "Perfil actualizado" in flash_text(r.text))
+r = s.get(B+"/"); check("perfil nuevo en catalogo (6 años, sin tarifa)", " / hr" not in r.text and "6 años de experiencia" in r.text)
 # estudiante no accede al panel
 r = st.get(B+"/panel.php", allow_redirects=True); check("estudiante no entra a panel", "solo para mentores" in flash_text(r.text), flash_text(r.text))
 # nav
@@ -214,7 +214,7 @@ check("nuevo mentor oculto del catalogo", "Nuevo Mentor Test" not in s.get(B+"/"
 dm = {"csrf_token": csrf(mm.get(B+"/panel.php").text)}
 mm.post(B+"/panel.php", data={**dm,"accion":"agregar_materia","materia":"Química General","area":"Física y Química","nivel":"Preparatoria","descripcion_tema":"Estequiometría, enlaces y reacciones."})
 mm.post(B+"/panel.php", data={**dm,"accion":"agregar_horario","dia_semana":"Viernes","hora_inicio":"16:00","hora_fin":"17:00","modalidad":"Virtual","lugar_o_enlace":""})
-cat = s.get(B+"/").text; check("nuevo mentor aparece con 'Nuevo' y Gratis", "Nuevo Mentor Test" in cat and ">\n                                    Nuevo\n" in cat.replace("\r","") or ("Nuevo Mentor Test" in cat and "Gratis" in cat))
+cat = s.get(B+"/").text; check("nuevo mentor aparece en el catálogo sin precio", "Nuevo Mentor Test" in cat and "Gratis" not in cat)
 
 # =====================================================================
 # v3: cambios de la ronda 3
@@ -245,11 +245,11 @@ check("v3 agenda de estudiante conserva 'Buscar un mentor'", "Buscar un mentor" 
 ambos = sess(); login(ambos, "alejandro.morales@mentormatch.demo")
 check("v3 agenda de rol 'ambos' conserva 'Buscar un mentor'", "Buscar un mentor" in ambos.get(B+"/agenda.php").text)
 
-# 4) Panel: sin autocompletado, aviso de gratuita, 'Preferencia'
+# 4) Panel: sin autocompletado, sin tarifa, 'Preferencia'
 pm = mm.get(B+"/panel.php").text
 check("v3 panel: titular vacío (sin 'Mentor de regularización')", "Mentor de regularización" not in pm and re.search(r'name="ocupacion"[^>]*value=""', pm) is not None)
-check("v3 panel: sin '0 = gratis' y con aviso de asesoría gratuita", "0 = gratis" not in pm and "quedarán asignadas como" in pm and "gratuitas" in pm)
-check("v3 panel: tarifa vacía y 'Preferencia' en lugar de 'Modalidad'", re.search(r'name="tarifa_hora"[^>]*value=""', pm) is not None and ">Preferencia</label>" in pm)
+check("v3 panel: sin campo ni aviso de tarifa", "tarifa" not in pm.lower() and "gratuitas" not in pm)
+check("v3 panel: 'Preferencia' en lugar de 'Modalidad'", ">Preferencia</label>" in pm)
 
 # 5) Presencial solo en la misma ciudad (Alejandro está en Ciudad de México; bloque 2 = Miércoles presencial)
 miercoles = next_dow("Miércoles")
