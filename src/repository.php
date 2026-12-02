@@ -29,15 +29,22 @@ function nombre_ciudad(string $ciudad): string
     return in_array(strtolower($ciudad), ['remoto', 'online', 'virtual'], true) ? '' : $ciudad;
 }
 
-function normalizar_ciudad(string $ciudad): string
+/** Pasa un texto a minúsculas y sin acentos para poder compararlo. */
+function normalizar_texto(string $texto): string
 {
-    $ciudad = nombre_ciudad($ciudad);
-    $ciudad = strtr($ciudad, [
+    // Quita los acentos escritos como carácter combinado (algunos teclados los envían así).
+    $texto = preg_replace('/\p{Mn}+/u', '', $texto) ?? $texto;
+    $texto = strtr($texto, [
         'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u', 'Ü' => 'u', 'Ñ' => 'n',
         'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
     ]);
-    $ciudad = strtolower($ciudad);
-    return trim((string) preg_replace('/\s+/', ' ', $ciudad));
+    $texto = strtolower($texto);
+    return trim((string) preg_replace('/\s+/', ' ', $texto));
+}
+
+function normalizar_ciudad(string $ciudad): string
+{
+    return normalizar_texto(nombre_ciudad($ciudad));
 }
 
 function tiene_ciudad(?string $ubicacion): bool
@@ -207,6 +214,9 @@ function buscar_mentores(string $busqueda = '', string $materia = '', string $mo
 {
     $sql = "
         SELECT DISTINCT
+            h.materia AS busqueda_materia,
+            h.area AS busqueda_area,
+            h.descripcion_tema AS busqueda_tema,
             u.id,
             u.nombre,
             u.correo,
@@ -244,22 +254,32 @@ function buscar_mentores(string $busqueda = '', string $materia = '', string $mo
         $params[':modalidad'] = $modalidad;
     }
 
-    if ($busqueda !== '') {
-        $sql .= " AND (
-            u.nombre LIKE :q
-            OR u.ocupacion LIKE :q
-            OR h.materia LIKE :q
-            OR h.area LIKE :q
-            OR h.descripcion_tema LIKE :q
-        )";
-        $params[':q'] = '%' . trim($busqueda) . '%';
-    }
-
     $sql .= " ORDER BY (calificacion_promedio IS NULL) ASC, calificacion_promedio DESC, total_calificaciones DESC, u.nombre ASC";
 
     $stmt = db()->prepare($sql);
     $stmt->execute($params);
-    $mentores = $stmt->fetchAll();
+
+    // El texto se compara en PHP porque LIKE de SQLite distingue acentos ("algebra" no hallaba "Álgebra").
+    // La consulta trae una fila por materia; aquí se filtran y se deja una sola fila por mentor.
+    $buscado = normalizar_texto($busqueda);
+    $mentores = [];
+    foreach ($stmt->fetchAll() as $fila) {
+        if ($buscado !== '') {
+            $coincide = false;
+            foreach (['nombre', 'ocupacion', 'busqueda_materia', 'busqueda_area', 'busqueda_tema'] as $campo) {
+                if (str_contains(normalizar_texto((string) $fila[$campo]), $buscado)) {
+                    $coincide = true;
+                    break;
+                }
+            }
+            if (!$coincide) {
+                continue;
+            }
+        }
+        unset($fila['busqueda_materia'], $fila['busqueda_area'], $fila['busqueda_tema']);
+        $mentores[$fila['id']] ??= $fila;
+    }
+    $mentores = array_values($mentores);
 
     foreach ($mentores as &$mentor) {
         $mentor['habilidades'] = obtener_habilidades_por_mentor((int) $mentor['id']);
@@ -958,11 +978,11 @@ function eliminar_disponibilidad(int $mentorId, int $disponibilidadId): array
 function obtener_estadisticas_sistema(): array
 {
     $pdo = db();
-    $totalMentores = (int) $pdo->query("SELECT COUNT(*) FROM usuarios u WHERE " . SQL_MENTOR_VISIBLE)->fetchColumn();
-    $totalMaterias = (int) $pdo->query("SELECT COUNT(DISTINCT materia) FROM habilidades")->fetchColumn();
-    $totalHorarios = (int) $pdo->query("SELECT COUNT(*) FROM disponibilidades WHERE activo = 1")->fetchColumn();
-    $totalSolicitudes = (int) $pdo->query("SELECT COUNT(*) FROM solicitudes")->fetchColumn();
-    $totalCompletadas = (int) $pdo->query("SELECT COUNT(*) FROM sesiones WHERE estado = 'completada'")->fetchColumn();
+    $totalMentores=(int)$pdo->query("SELECT COUNT(*) FROM usuarios u WHERE " . SQL_MENTOR_VISIBLE)->fetchColumn();
+    $totalMaterias=(int)$pdo->query("SELECT COUNT(DISTINCT materia) FROM habilidades")->fetchColumn();
+    $totalHorarios=(int)$pdo->query("SELECT COUNT(*) FROM disponibilidades WHERE activo = 1")->fetchColumn();
+    $totalSolicitudes=(int)$pdo->query("SELECT COUNT(*) FROM solicitudes")->fetchColumn();
+    $totalCompletadas=(int)$pdo->query("SELECT COUNT(*) FROM sesiones WHERE estado = 'completada'")->fetchColumn();
 
     return [
         'mentores' => $totalMentores,
