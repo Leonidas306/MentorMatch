@@ -29,15 +29,22 @@ function nombre_ciudad(string $ciudad): string
     return in_array(strtolower($ciudad), ['remoto', 'online', 'virtual'], true) ? '' : $ciudad;
 }
 
-function normalizar_ciudad(string $ciudad): string
+/** Pasa un texto a minúsculas y sin acentos para poder compararlo. */
+function normalizar_texto(string $texto): string
 {
-    $ciudad = nombre_ciudad($ciudad);
-    $ciudad = strtr($ciudad, [
+    // Quita los acentos escritos como carácter combinado (algunos teclados los envían así).
+    $texto = preg_replace('/\p{Mn}+/u', '', $texto) ?? $texto;
+    $texto = strtr($texto, [
         'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u', 'Ü' => 'u', 'Ñ' => 'n',
         'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
     ]);
-    $ciudad = strtolower($ciudad);
-    return trim((string) preg_replace('/\s+/', ' ', $ciudad));
+    $texto = strtolower($texto);
+    return trim((string) preg_replace('/\s+/', ' ', $texto));
+}
+
+function normalizar_ciudad(string $ciudad): string
+{
+    return normalizar_texto(nombre_ciudad($ciudad));
 }
 
 function tiene_ciudad(?string $ubicacion): bool
@@ -94,11 +101,6 @@ function definir_categorias(): array
 function lista_areas(): array
 {
     return array_keys(definir_categorias());
-}
-
-function etiqueta_tarifa(int $tarifa): string
-{
-    return $tarifa <= 0 ? 'Gratis' : '$' . number_format($tarifa) . ' / hr';
 }
 
 function formatear_experiencia(int $anios): string
@@ -212,6 +214,9 @@ function buscar_mentores(string $busqueda = '', string $materia = '', string $mo
 {
     $sql = "
         SELECT DISTINCT
+            h.materia AS busqueda_materia,
+            h.area AS busqueda_area,
+            h.descripcion_tema AS busqueda_tema,
             u.id,
             u.nombre,
             u.correo,
@@ -221,7 +226,6 @@ function buscar_mentores(string $busqueda = '', string $materia = '', string $mo
             u.biografia,
             u.modalidad,
             u.ubicacion,
-            u.tarifa_hora,
             " . SQL_CALIFICACION_MENTOR . "
         FROM usuarios u
         INNER JOIN habilidades h ON h.usuario_id = u.id
@@ -250,22 +254,32 @@ function buscar_mentores(string $busqueda = '', string $materia = '', string $mo
         $params[':modalidad'] = $modalidad;
     }
 
-    if ($busqueda !== '') {
-        $sql .= " AND (
-            u.nombre LIKE :q
-            OR u.ocupacion LIKE :q
-            OR h.materia LIKE :q
-            OR h.area LIKE :q
-            OR h.descripcion_tema LIKE :q
-        )";
-        $params[':q'] = '%' . trim($busqueda) . '%';
-    }
-
     $sql .= " ORDER BY (calificacion_promedio IS NULL) ASC, calificacion_promedio DESC, total_calificaciones DESC, u.nombre ASC";
 
     $stmt = db()->prepare($sql);
     $stmt->execute($params);
-    $mentores = $stmt->fetchAll();
+
+    // El texto se compara en PHP porque LIKE de SQLite distingue acentos ("algebra" no hallaba "Álgebra").
+    // La consulta trae una fila por materia; aquí se filtran y se deja una sola fila por mentor.
+    $buscado = normalizar_texto($busqueda);
+    $mentores = [];
+    foreach ($stmt->fetchAll() as $fila) {
+        if ($buscado !== '') {
+            $coincide = false;
+            foreach (['nombre', 'ocupacion', 'busqueda_materia', 'busqueda_area', 'busqueda_tema'] as $campo) {
+                if (str_contains(normalizar_texto((string) $fila[$campo]), $buscado)) {
+                    $coincide = true;
+                    break;
+                }
+            }
+            if (!$coincide) {
+                continue;
+            }
+        }
+        unset($fila['busqueda_materia'], $fila['busqueda_area'], $fila['busqueda_tema']);
+        $mentores[$fila['id']] ??= $fila;
+    }
+    $mentores = array_values($mentores);
 
     foreach ($mentores as &$mentor) {
         $mentor['habilidades'] = obtener_habilidades_por_mentor((int) $mentor['id']);
@@ -317,7 +331,7 @@ function obtener_disponibilidades_por_mentor(int $mentorId): array
 function obtener_mentor_por_id(int $mentorId): ?array
 {
     $stmt = db()->prepare("
-        SELECT u.id, u.nombre, u.ocupacion, u.experiencia, u.rol, u.biografia, u.modalidad, u.ubicacion, u.tarifa_hora,
+        SELECT u.id, u.nombre, u.ocupacion, u.experiencia, u.rol, u.biografia, u.modalidad, u.ubicacion,
                " . SQL_CALIFICACION_MENTOR . "
         FROM usuarios u
         WHERE u.id = :id AND u.rol IN ('mentor', 'ambos')
@@ -821,7 +835,6 @@ function actualizar_perfil_mentor(int $usuarioId, array $datos): array
     $modalidad = (string) ($datos['modalidad'] ?? 'Ambas');
     $ubicacion = trim((string) ($datos['ubicacion'] ?? ''));
     $telefono = normalizar_telefono((string) ($datos['telefono'] ?? ''));
-    $tarifa = (int) ($datos['tarifa_hora'] ?? 0);
 
     if (longitud_texto($titular) < 3 || longitud_texto($titular) > 120) {
         return resultado_error('El titular del perfil debe tener entre 3 y 120 caracteres (ej. "Ing. en Sistemas & Tutor de Matemáticas").');
@@ -838,9 +851,6 @@ function actualizar_perfil_mentor(int $usuarioId, array $datos): array
     if ($telefono === null) {
         return resultado_error('El teléfono solo puede contener números, espacios, +, paréntesis y guiones (8 a 20 caracteres).');
     }
-    if ($tarifa < 0 || $tarifa > 5000) {
-        return resultado_error('La tarifa por hora debe estar entre 0 (gratis) y 5000.');
-    }
     if ($modalidad === 'Virtual' || $ubicacion === '') {
         $ubicacion = 'Remoto / Online';
     }
@@ -848,13 +858,13 @@ function actualizar_perfil_mentor(int $usuarioId, array $datos): array
     $stmt = db()->prepare("
         UPDATE usuarios
         SET ocupacion = :ocupacion, biografia = :bio, experiencia = :exp, modalidad = :mod,
-            ubicacion = :ubi, telefono = :tel, tarifa_hora = :tarifa
+            ubicacion = :ubi, telefono = :tel
         WHERE id = :id AND rol IN ('mentor', 'ambos')
     ");
     $stmt->execute([
         ':ocupacion' => $titular, ':bio' => $biografia, ':exp' => formatear_experiencia($anios),
         ':mod' => $modalidad, ':ubi' => recortar_texto($ubicacion, 80), ':tel' => $telefono,
-        ':tarifa' => $tarifa, ':id' => $usuarioId,
+        ':id' => $usuarioId,
     ]);
 
     return ['exito' => true, 'mensaje' => 'Perfil actualizado.'];
@@ -973,11 +983,11 @@ function eliminar_disponibilidad(int $mentorId, int $disponibilidadId): array
 function obtener_estadisticas_sistema(): array
 {
     $pdo = db();
-    $totalMentores = (int) $pdo->query("SELECT COUNT(*) FROM usuarios u WHERE " . SQL_MENTOR_VISIBLE)->fetchColumn();
-    $totalMaterias = (int) $pdo->query("SELECT COUNT(DISTINCT materia) FROM habilidades")->fetchColumn();
-    $totalHorarios = (int) $pdo->query("SELECT COUNT(*) FROM disponibilidades WHERE activo = 1")->fetchColumn();
-    $totalSolicitudes = (int) $pdo->query("SELECT COUNT(*) FROM solicitudes")->fetchColumn();
-    $totalCompletadas = (int) $pdo->query("SELECT COUNT(*) FROM sesiones WHERE estado = 'completada'")->fetchColumn();
+    $totalMentores=(int)$pdo->query("SELECT COUNT(*) FROM usuarios u WHERE " . SQL_MENTOR_VISIBLE)->fetchColumn();
+    $totalMaterias=(int)$pdo->query("SELECT COUNT(DISTINCT materia) FROM habilidades")->fetchColumn();
+    $totalHorarios=(int)$pdo->query("SELECT COUNT(*) FROM disponibilidades WHERE activo = 1")->fetchColumn();
+    $totalSolicitudes=(int)$pdo->query("SELECT COUNT(*) FROM solicitudes")->fetchColumn();
+    $totalCompletadas=(int)$pdo->query("SELECT COUNT(*) FROM sesiones WHERE estado = 'completada'")->fetchColumn();
 
     return [
         'mentores' => $totalMentores,

@@ -321,8 +321,6 @@ render_header('Catálogo y búsqueda de tutores','inicio');
                                         <span>📍 <?= e($mentor['ubicacion']) ?><?php if (!empty($mentor['en_tu_ciudad'])): ?> <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">En tu ciudad</span><?php endif; ?></span>
                                         <span>·</span>
                                         <span>Modalidad: <strong class="text-slate-700"><?= e($mentor['modalidad']) ?></strong></span>
-                                        <span>·</span>
-                                        <span class="font-bold text-emerald-700"><?= e(etiqueta_tarifa((int) $mentor['tarifa_hora'])) ?></span>
                                     </div>
                                 </div>
                             </div>
