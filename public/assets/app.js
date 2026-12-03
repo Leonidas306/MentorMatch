@@ -24,8 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // forms
-    const formRegistro = document.getElementById('form-registro');
+//forms    const formRegistro = document.getElementById('form-registro');
     if (formRegistro) {
         const radiosRol = formRegistro.querySelectorAll('[data-rol-radio]');
         const labelNivel = document.getElementById('label-nivel');
