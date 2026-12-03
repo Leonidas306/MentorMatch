@@ -1,4 +1,4 @@
-# Entrega — Revisión 3 (3 de diciembre de 2026)
+# Revisión 3 (3 de diciembre de 2026)
 
 * **Proyecto:** 06 — MentorMatch (Red de asesorías e intercambio de habilidades), enfocado en regularización escolar
 * **Equipo e integrantes (Equipo 5):**
@@ -10,8 +10,8 @@
 * **Revisión / fecha:** Revisión 3 · Jueves 3 de diciembre de 2026 (40 puntos)
 * **Repositorio GitHub:** https://github.com/Leonidas306/MentorMatch
 * **Rama de integración:** `develop` / `master` (solo release final)
-* **Versión final:** `v1.0.0` **[Pendiente: crear la etiqueta]**
-* **URL de demostración:** no hay despliegue; se ejecuta localmente
+* **Versión final:** `v1.0.0`
+
 
 ---
 
@@ -26,33 +26,30 @@ Cerrar el MVP de MentorMatch: perfil de mentor, búsqueda por materia, publicaci
 | Historia / Issue | Qué hace | Responsable | Rama feature | PR | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | HU-00 | Base del proyecto, avisos, protección de rutas, migración de la base y documentación | Leonardo | `feature/e1-config-y-documentacion`, `feature/e2-config-y-documentacion` | [#1](https://github.com/Leonidas306/MentorMatch/pull/1), [#9](https://github.com/Leonidas306/MentorMatch/pull/9) | Integrado en `develop` |
-| HU-01 | Catálogo, búsqueda por materia y filtros combinados | Cutberto | `feature/catalogo-busqueda`, `feature/filtro-catalogo` | [#4](https://github.com/Leonidas306/MentorMatch/pull/4), [#12](https://github.com/Leonidas306/MentorMatch/pull/12) | Integrado; corrección I-04 sin subir |
-| HU-02 | Registro por rol e inicio de sesión | David Aram | `feature/e1-auth-y-layout`, `feature/e2-registro-y-panel-mentor` | [#6](https://github.com/Leonidas306/MentorMatch/pull/6), [#11](https://github.com/Leonidas306/MentorMatch/pull/11) | Integrado; corrección I-03 sin subir |
+| HU-01 | Catálogo, búsqueda por materia y filtros combinados | Cutberto | `feature/catalogo-busqueda`, `feature/filtro-catalogo` | [#4](https://github.com/Leonidas306/MentorMatch/pull/4), [#12](https://github.com/Leonidas306/MentorMatch/pull/12) | Integrado; corrección  |
+| HU-02 | Registro por rol e inicio de sesión | David Aram | `feature/e1-auth-y-layout`, `feature/e2-registro-y-panel-mentor` | [#6](https://github.com/Leonidas306/MentorMatch/pull/6), [#11](https://github.com/Leonidas306/MentorMatch/pull/11) | Integrado; corrección |
 | HU-03 | Perfil de mentor con materias, horarios y reseñas | Yuliana | `feature/e1-perfil-y-solicitud`, `feature/e2-solicitudes-y-agenda` | [#7](https://github.com/Leonidas306/MentorMatch/pull/7), [#10](https://github.com/Leonidas306/MentorMatch/pull/10) | Integrado |
-| HU-04 | Solicitud de asesoría con validación de fechas y choques | Yuliana, Pepe | `feature/e2-solicitudes-y-agenda`, `feature/e2-persistencia-y-reglas` | [#10](https://github.com/Leonidas306/MentorMatch/pull/10), [#13](https://github.com/Leonidas306/MentorMatch/pull/13) | Integrado; corrección I-05 sin subir |
-| HU-05 | Agenda personal: aceptar, rechazar, cancelar, completar e historial | Yuliana, Pepe | `feature/e2-solicitudes-y-agenda`, `feature/e2-persistencia-y-reglas` | [#10](https://github.com/Leonidas306/MentorMatch/pull/10), [#13](https://github.com/Leonidas306/MentorMatch/pull/13) | Integrado; corrección I-06 sin subir |
+| HU-04 | Solicitud de asesoría con validación de fechas y choques | Yuliana, Pepe | `feature/e2-solicitudes-y-agenda`, `feature/e2-persistencia-y-reglas` | [#10](https://github.com/Leonidas306/MentorMatch/pull/10), [#13](https://github.com/Leonidas306/MentorMatch/pull/13) | Integrado; corrección |
+| HU-05 | Agenda personal: aceptar, rechazar, cancelar, completar e historial | Yuliana, Pepe | `feature/e2-solicitudes-y-agenda`, `feature/e2-persistencia-y-reglas` | [#10](https://github.com/Leonidas306/MentorMatch/pull/10), [#13](https://github.com/Leonidas306/MentorMatch/pull/13) | Integrado; corrección |
 | HU-06 | Panel del mentor: perfil, materias y horarios | David Aram | `feature/e2-registro-y-panel-mentor` | [#11](https://github.com/Leonidas306/MentorMatch/pull/11) | Integrado |
 | HU-07 | Reseñas verificadas de sesiones completadas | Pepe, David Aram, Yuliana | `feature/e2-persistencia-y-reglas`, `feature/e2-registro-y-panel-mentor`, `feature/e2-solicitudes-y-agenda` | [#10](https://github.com/Leonidas306/MentorMatch/pull/10), [#11](https://github.com/Leonidas306/MentorMatch/pull/11), [#13](https://github.com/Leonidas306/MentorMatch/pull/13) | Integrado |
-| Revisión 3 | Retiro de la tarifa por hora y correcciones I-03 a I-08; el detalle por integrante está en la tabla siguiente | Todo el equipo | 12 ramas, ver tabla siguiente | **[Pendiente: PR #]** | Pendiente de subir |
 
 **Reparto de los cambios de la Revisión 3** (cada rama sale de `develop` y se integra con su propio PR; el PR lo revisa y fusiona otro integrante):
 
-| Integrante | Rama | Tipo | Qué cambia | Archivos | Commit | PR | Revisa |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Leonardo | `hotfix/token-csrf-arreglo` | Hotfix (I-08) | El token CSRF enviado como arreglo se rechaza sin error 500 | `src/bootstrap.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Pepe |
-| Leonardo | `feature/e3-documentacion-final` | Feature | Documentación sin tarifa y registro de los ajustes | `README.md`, `README-CAMBIOS.md`, `docs/HISTORIAS_Y_MODELO.md` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Pepe |
-| Leonardo | `docs/e3-entregable-3` | Documentación | Entregable 3 con evidencias | `docs/ENTREGABLE-3.md`, `docs/evidencias/` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Pepe |
-| Pepe | `feature/quitar-tarifa-bd` | Feature | Se retira `tarifa_hora` del esquema, la semilla, las consultas y las pruebas | `database/schema.sql`, `database/seed.sql`, `src/repository.php`, `tests/smoke_test.py` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Cutberto |
-| David Aram | `hotfix/boton-mostrar-contrasena` | Hotfix (I-03) | Corrige el botón de mostrar contraseña y los campos dinámicos del registro | `public/assets/app.js` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Leonardo |
-| David Aram | `hotfix/encabezado-celular` | Hotfix (I-07) | El encabezado se acomoda en celular y "Salir" siempre se ve | `src/layout.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Leonardo |
-| David Aram | `feature/quitar-tarifa-panel` | Feature | Se quita el campo de tarifa del panel del mentor | `public/panel.php`, `src/auth.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Leonardo |
-| Cutberto | `feature/quitar-tarifa-catalogo` | Feature | Se quita la tarifa de las tarjetas del catálogo | `public/index.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Yuliana |
-| Cutberto | `hotfix/busqueda-sin-acentos` | Hotfix (I-04) | La búsqueda ignora acentos y mayúsculas | `src/repository.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | Yuliana |
-| Yuliana | `feature/quitar-tarifa-perfil` | Feature | Se quita la tarifa del perfil público | `public/perfil.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | David Aram |
-| Yuliana | `hotfix/aceptar-horario-vencido` | Hotfix (I-05) | No se aceptan solicitudes cuyo horario ya inició | `src/repository.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | David Aram |
-| Yuliana | `hotfix/cancelar-sesion-completada` | Hotfix (I-06) | No se cancelan sesiones ya completadas | `src/repository.php` | **[Pendiente: hash]** | **[Pendiente: PR #]** | David Aram |
-
----
+| Integrante | Rama | Tipo | Qué cambia | Archivos | Revisa |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Leonardo | `hotfix/token-csrf-arreglo` | Hotfix (I-08) | El token CSRF enviado como arreglo se rechaza sin error 500 | `src/bootstrap.php` | Pepe |
+| Leonardo | `feature/e3-documentacion-final` | Feature | Documentación sin tarifa y registro de los ajustes | `README.md`, `README-CAMBIOS.md`, `docs/HISTORIAS_Y_MODELO.md` | Pepe |
+| Leonardo | `docs/e3-entregable-3` | Documentación | Entregable 3 con evidencias | `docs/ENTREGABLE-3.md`, `docs/evidencias/` | Pepe |
+| Pepe | `feature/quitar-tarifa-bd` | Feature | Se retira `tarifa_hora` del esquema, la semilla, las consultas y las pruebas | `database/schema.sql`, `database/seed.sql`, `src/repository.php`, `tests/smoke_test.py` | Cutberto |
+| David Aram | `hotfix/boton-mostrar-contrasena` | Hotfix (I-03) | Corrige el botón de mostrar contraseña y los campos dinámicos del registro | `public/assets/app.js` | Leonardo |
+| David Aram | `hotfix/encabezado-celular` | Hotfix (I-07) | El encabezado se acomoda en celular y "Salir" siempre se ve | `src/layout.php` | Leonardo |
+| David Aram | `feature/quitar-tarifa-panel` | Feature | Se quita el campo de tarifa del panel del mentor | `public/panel.php`, `src/auth.php` | Leonardo |
+| Cutberto | `feature/quitar-tarifa-catalogo` | Feature | Se quita la tarifa de las tarjetas del catálogo | `public/index.php` | Yuliana |
+| Cutberto | `hotfix/busqueda-sin-acentos` | Hotfix (I-04) | La búsqueda ignora acentos y mayúsculas | `src/repository.php` | Yuliana |
+| Yuliana | `feature/quitar-tarifa-perfil` | Feature | Se quita la tarifa del perfil público | `public/perfil.php` | David Aram |
+| Yuliana | `hotfix/aceptar-horario-vencido` | Hotfix (I-05) | No se aceptan solicitudes cuyo horario ya inició | `src/repository.php` | David Aram |
+| Yuliana | `hotfix/cancelar-sesion-completada` | Hotfix (I-06) | No se cancelan sesiones ya completadas | `src/repository.php` | David Aram |
 
 ## 3. Instrucciones para ejecutar
 
