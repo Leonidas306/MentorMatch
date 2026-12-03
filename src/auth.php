@@ -14,7 +14,7 @@ function usuario_actual(): ?array
     }
 
     $stmt = db()->prepare("
-        SELECT id, nombre, correo, ocupacion, experiencia, nivel_educativo, nivel_otro, rol, biografia, modalidad, ubicacion, telefono, tarifa_hora
+        SELECT id, nombre, correo, ocupacion, experiencia, nivel_educativo, nivel_otro, rol, biografia, modalidad, ubicacion, telefono
         FROM usuarios
         WHERE id = :id
         LIMIT 1
