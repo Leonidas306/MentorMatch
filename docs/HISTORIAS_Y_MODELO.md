@@ -27,7 +27,7 @@ Actualizado para la **Revisión 2 (26 de noviembre de 2026)**.
 3. No se permiten correos duplicados.
 
 ### HU-03: Perfil de mentor
-**Como** estudiante **quiero** ver materias, horarios y reseñas **para** elegir un mentor.
+**Como** estudiante **quiero** ver materias, horarios, tarifa y reseñas **para** elegir un mentor.
 1. El perfil público no muestra el correo ni el teléfono.
 2. Un id inexistente muestra un mensaje controlado.
 
@@ -81,7 +81,7 @@ pendiente ──aceptar──> aceptada (sesión programada) ──completar─�
 
 | Tabla | Campos principales |
 | :--- | :--- |
-| `usuarios` | `id`, `nombre`, `correo` (único), `ocupacion` (titular), `experiencia`, `nivel_educativo`, `nivel_otro`, `rol`, `biografia`, `modalidad`, `ubicacion`, `telefono`, `password_hash`, `creado_en` |
+| `usuarios` | `id`, `nombre`, `correo` (único), `ocupacion` (titular), `experiencia`, `nivel_educativo`, `nivel_otro`, `rol`, `biografia`, `modalidad`, `ubicacion`, `telefono`, `tarifa_hora`, `password_hash`, `creado_en` |
 | `habilidades` | `id`, `usuario_id` → usuarios, `materia`, `area`, `nivel`, `descripcion_tema` |
 | `disponibilidades` | `id`, `mentor_id` → usuarios, `dia_semana`, `hora_inicio`, `hora_fin`, `lugar_o_enlace`, `modalidad`, `activo` |
 | `solicitudes` | `id`, `estudiante_id`, `mentor_id`, `habilidad_id`, `disponibilidad_id`, `fecha_sesion`, `hora_inicio`, `hora_fin`, `modalidad`, `tema_especifico`, `mensaje_estudiante`, `estado`, `creado_en` |
@@ -89,6 +89,6 @@ pendiente ──aceptar──> aceptada (sesión programada) ──completar─�
 | `resenas` | `id`, `sesion_id` (único), `mentor_id`, `estudiante_id`, `calificacion`, `comentario`, `creado_en` |
 
 ### Cambios respecto a la Revisión 1
-* `usuarios`: se agregan `nivel_educativo`, `nivel_otro` y `telefono`; se elimina `calificacion_promedio`.
+* `usuarios`: se agregan `nivel_educativo`, `nivel_otro`, `telefono` y `tarifa_hora`; se elimina `calificacion_promedio`.
 * `habilidades.nivel` ahora es el nivel educativo al que se da la clase.
 * Tabla nueva `resenas`.
