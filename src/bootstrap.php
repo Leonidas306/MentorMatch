@@ -43,10 +43,9 @@ function csrf_token(): string
 /**
  * Verifica que el token CSRF enviado por POST sea válido
  */
-function verify_csrf(mixed $token): bool
+function verify_csrf(?string $token): bool
 {
-    // Solo se acepta texto: un campo enviado como arreglo (csrf_token[]) se rechaza sin error 500.
-    if (empty($_SESSION['csrf_token']) || !is_string($token) || $token === '') {
+    if (empty($_SESSION['csrf_token']) || empty($token)) {
         return false;
     }
     return hash_equals($_SESSION['csrf_token'], $token);

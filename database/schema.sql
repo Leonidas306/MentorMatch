@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     modalidad TEXT NOT NULL DEFAULT 'Ambas' CHECK (modalidad IN ('Presencial', 'Virtual', 'Ambas')),
     ubicacion TEXT NOT NULL DEFAULT 'Remoto / Online',
     telefono TEXT NOT NULL DEFAULT '',
+    tarifa_hora INTEGER NOT NULL DEFAULT 0 CHECK (tarifa_hora >= 0),
     password_hash TEXT NOT NULL,
     creado_en TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
