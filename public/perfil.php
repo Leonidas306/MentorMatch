@@ -113,6 +113,7 @@ render_header('Perfil de ' . $mentor['nombre'], 'inicio');
                         <?php if ((int) $mentor['total_resenas'] > 0): ?>
                             <p><a href="#resenas" class="text-[11px] font-bold text-indigo-700 underline"><?= (int) $mentor['total_resenas'] ?> <?= (int) $mentor['total_resenas'] === 1 ? 'reseña' : 'reseñas' ?></a></p>
                         <?php endif; ?>
+                        <p class="text-sm font-extrabold text-emerald-700"><?= e(etiqueta_tarifa((int) $mentor['tarifa_hora'])) ?></p>
                     </div>
                 </div>
 

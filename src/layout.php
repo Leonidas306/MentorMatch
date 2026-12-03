@@ -33,7 +33,7 @@ function render_header(string $tituloPagina, string $paginaActiva = 'inicio'): v
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-950">
     <!-- Barra de navegación principal -->
     <header class="bg-white/95 backdrop-blur sticky top-0 z-40 border-b border-slate-200/80 shadow-2xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 min-h-[4rem] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="index.php" class="flex items-center gap-3 group">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center
                  text-white font-extrabold text-base shadow-sm group-hover:scale-105 transition">
@@ -46,29 +46,29 @@ function render_header(string $tituloPagina, string $paginaActiva = 'inicio'): v
                 </div>
             </a>
 
-            <nav class="flex flex-wrap items-center gap-1 sm:gap-2 text-xs sm:text-sm font-semibold">
-                <a href="index.php" class="px-2 sm:px-3.5 py-2 rounded-xl transition <?= 
+            <nav class="flex items-center gap-1 sm:gap-2 text-sm font-semibold">
+                <a href="index.php" class="px-3.5 py-2 rounded-xl transition <?= 
                 $paginaActiva === 'inicio' ? 'bg-indigo-50 text-indigo-700 font-bold' : 
                 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
                     Explorar Mentores
                 </a>
                 <?php if ($usuario): ?>
                     <?php if (in_array($usuario['rol'], ['mentor', 'ambos'], true)): ?>
-                        <a href="panel.php" class="px-2 sm:px-3.5 py-2 rounded-xl transition 
+                        <a href="panel.php" class="px-3.5 py-2 rounded-xl transition 
                         <?= $paginaActiva === 'panel' ? 'bg-indigo-50 text-indigo-700 font-bold' : 
                         'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
                             Mi Panel
                         </a>
                     <?php endif; ?>
-                    <a href="agenda.php" class="px-2 sm:px-3.5 py-2 rounded-xl transition 
+                    <a href="agenda.php" class="px-3.5 py-2 rounded-xl transition 
                     <?= $paginaActiva === 'agenda' ? 'bg-indigo-50 text-indigo-700 font-bold' : 
                     'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
                         Mi Agenda
                     </a>
                 <?php endif; ?>
                 <?php if ($usuario): ?>
-                    <div class="flex items-center gap-2.5 md:pl-3 md:ml-1 md:border-l md:border-slate-200">
-                        <div class="hidden md:block text-right">
+                    <div class="hidden md:flex items-center gap-2.5 pl-3 ml-1 border-l border-slate-200">
+                        <div class="text-right">
                             <p class="text-xs font-bold text-slate-800 leading-none"><?= 
                             e($usuario['nombre']) ?></p>
                             <p class="text-[11px] text-indigo-600 font-semibold capitalize">Rol: <?= 

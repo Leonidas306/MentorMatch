@@ -409,11 +409,24 @@ render_header('Mi Panel de Mentor', 'panel');
                 <input type="text" id="p-titular" name="ocupacion" required minlength="3"
                  maxlength="120" value="<?= e($usuario['ocupacion'] === 'Mentor de regularización' ? '' : $usuario['ocupacion']) ?>" autocomplete="off" placeholder="Ej. Ing. en Sistemas & Tutor de Matemáticas" class="<?= $estiloInput ?>">
             </div>
-            <div class="md:col-span-4">
+            <div class="md:col-span-2">
                 <label for="p-anios" class="<?= $estiloLabel ?>">Años dando clases</label>
                 <input type="number" id="p-anios" name="anios_experiencia" min="0" max="60" 
                 autocomplete="off" value="<?= extraer_anios_experiencia((string) $usuario['experiencia']) ?>" class="<?= $estiloInput ?>">
             </div>
+            <div class="md:col-span-2">
+                <label for="p-tarifa" class="<?= $estiloLabel ?>">Tarifa por hora ($)</label>
+                <input type="number" id="p-tarifa" name="tarifa_hora" min="0" max="5000" step="10"
+                 value="<?= (int) $usuario['tarifa_hora'] > 0 ? (int) $usuario['tarifa_hora'] : '' 
+                 ?>" autocomplete="off" class="<?= $estiloInput ?>">
+            </div>
+
+            <div class="md:col-span-12 -mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 
+            text-xs text-amber-900">
+                ⚠ <strong>Tarifa por hora:</strong> si dejas este espacio en blanco, 
+                tus asesorías quedarán asignadas como <strong>gratuitas</strong>.
+            </div>
+
             <div class="md:col-span-12">
                 <label for="p-bio" class="<?= $estiloLabel ?>">Biografía</label>
                 <textarea id="p-bio" name="biografia" rows="3" autocomplete="off" maxlength="600" 
