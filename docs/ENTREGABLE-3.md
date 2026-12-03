@@ -93,7 +93,7 @@ Cerrar el MVP de MentorMatch: perfil de mentor, búsqueda por materia, publicaci
 **Cambios posteriores a la Revisión 2:**
 
 * `database/schema.sql` se actualizó con `nivel_educativo`, `nivel_otro`, `telefono`, la tabla `resenas` y el nivel escolar de cada materia ([`e59257f`](https://github.com/Leonidas306/MentorMatch/commit/e59257f), PR #14).
-* Se retira la columna `tarifa_hora` y todo lo relacionado con tarifas. **[Pendiente: subir mediante PR]**
+* Se retira la columna `tarifa_hora` y todo lo relacionado con tarifas. 
 
 Las correcciones I-04 a I-08 no cambian el modelo de datos. Detalle en `docs/HISTORIAS_Y_MODELO.md`.
 
@@ -105,7 +105,7 @@ Contraseñas con `password_hash()` y `password_verify()`, consultas preparadas P
 
 ## 5. Evidencia de pruebas
 
-**Cómo se obtuvieron estos resultados:** ejecución automatizada del 1 de diciembre de 2026 en un navegador Chromium con PHP 8.3, sobre una copia del código local ya corregido (incluye los cambios de la Revisión 3 aún sin subir) y una base recién creada. Los estilos se compilaron localmente con Tailwind 3.4.19 en lugar del CDN, por lo que la apariencia puede variar ligeramente. **[Pendiente: que el equipo repita las pruebas sobre `v1.0.0` y actualice resultados y capturas]**
+**Cómo se obtuvieron estos resultados:** ejecución automatizada del 1 de diciembre de 2026 en un navegador Chromium con PHP 8.3, sobre una copia del código local ya corregido (incluye los cambios de la Revisión 3 aún sin subir) y una base recién creada. Los estilos se compilaron localmente con Tailwind 3.4.19 en lugar del CDN, por lo que la apariencia puede variar ligeramente. 
 
 Para repetirlas: borrar `storage/mentormatch.sqlite`, levantar el servidor y ejecutar en orden de T-01 a T-18. Las fechas sugeridas cambian según el día. T-14 y T-15 requieren preparar un registro de hoy de 00:00 a 00:30 directamente en la base y probar después de las 00:30.
 
@@ -140,12 +140,12 @@ Para repetirlas: borrar `storage/mentormatch.sqlite`, levantar el servidor y eje
 | :--- | :--- | :--- | :--- |
 | I-01 | Tras el PR #13, una instalación nueva respondía con error 500: `schema.sql` no tenía la columna `nivel_educativo` | Esquema actualizado en [`e59257f`](https://github.com/Leonidas306/MentorMatch/commit/e59257f) (PR #14) | Corregida e integrada |
 | I-02 | El registro de usuarios fallaba por una comilla sobrante en la consulta de `src/auth.php` | Comilla eliminada en [`e59257f`](https://github.com/Leonidas306/MentorMatch/commit/e59257f) (PR #14) | Corregida e integrada |
-| I-03 | No funcionaban el botón de mostrar contraseña ni los campos dinámicos del registro: un comentario en `public/assets/app.js` anulaba una línea | Se separó el comentario de la declaración; verificado en T-13 | Corregida en la rama `hotfix/boton-mostrar-contrasena`; **[Pendiente: PR #]** |
-| I-04 | La búsqueda no encontraba materias si se omitía el acento | `src/repository.php` compara el texto sin acentos ni mayúsculas; verificado en T-17 | Corregida en la rama `hotfix/busqueda-sin-acentos`; **[Pendiente: PR #]** |
-| I-05 | Se podía aceptar una solicitud de hoy cuya hora ya había pasado (reportada en la Revisión 2) | Al aceptar, el servidor valida fecha y hora de inicio; verificado en T-14 | Corregida en la rama `hotfix/aceptar-horario-vencido`; **[Pendiente: PR #]** |
-| I-06 | Se podía cancelar una sesión del mismo día que ya estaba completada | La cancelación revisa el estado de la sesión; verificado en T-15 | Corregida en la rama `hotfix/cancelar-sesion-completada`; **[Pendiente: PR #]** |
-| I-07 | En celular, el encabezado se desbordaba y no aparecía "Salir" | El encabezado de `src/layout.php` se acomoda en varias líneas y "Salir" siempre se muestra; verificado en T-16 | Corregida en la rama `hotfix/encabezado-celular`; **[Pendiente: PR #]** |
-| I-08 | Un token CSRF enviado como arreglo producía un error 500 | `verify_csrf()` en `src/bootstrap.php` solo acepta texto; verificado en T-18 | Corregida en la rama `hotfix/token-csrf-arreglo`; **[Pendiente: PR #]** |
+| I-03 | No funcionaban el botón de mostrar contraseña ni los campos dinámicos del registro: un comentario en `public/assets/app.js` anulaba una línea | Se separó el comentario de la declaración; verificado en T-13 | Corregida en la rama `hotfix/boton-mostrar-contrasena` e integrada en `develop` |
+| I-04 | La búsqueda no encontraba materias si se omitía el acento | `src/repository.php` compara el texto sin acentos ni mayúsculas; verificado en T-17 | Corregida en la rama `hotfix/busqueda-sin-acentos` e integrada en `develop` |
+| I-05 | Se podía aceptar una solicitud de hoy cuya hora ya había pasado (reportada en la Revisión 2) | Al aceptar, el servidor valida fecha y hora de inicio; verificado en T-14 | Corregida en la rama `hotfix/aceptar-horario-vencido` e integrada en `develop` |
+| I-06 | Se podía cancelar una sesión del mismo día que ya estaba completada | La cancelación revisa el estado de la sesión; verificado en T-15 | Corregida en la rama `hotfix/cancelar-sesion-completada` e integrada en `develop` |
+| I-07 | En celular, el encabezado se desbordaba y no aparecía "Salir" | El encabezado de `src/layout.php` se acomoda en varias líneas y "Salir" siempre se muestra; verificado en T-16 | Corregida en la rama `hotfix/encabezado-celular` e integrada en `develop` |
+| I-08 | Un token CSRF enviado como arreglo producía un error 500 | `verify_csrf()` en `src/bootstrap.php` solo acepta texto; verificado en T-18 | Corregida en la rama `hotfix/token-csrf-arreglo` e integrada en `develop` |
 
 ---
 
@@ -158,10 +158,10 @@ Para repetirlas: borrar `storage/mentormatch.sqlite`, levantar el servidor y eje
 | PR | https://github.com/Leonidas306/MentorMatch/pulls?q=is%3Apr+state%3Aclosed |
 | Issues | https://github.com/Leonidas306/MentorMatch/issues |
 | Commits principales | https://github.com/Leonidas306/MentorMatch/commits/develop/ |
-| Rama `release/1.0.0` | **[Pendiente]** |
-| PR `release/1.0.0` → `master` | **[Pendiente]** |
-| PR de sincronización con `develop` | **[Pendiente]** |
-| Etiqueta / release `v1.0.0` | **[Pendiente]** |
+| Rama `release/1.0.0` | **[https://github.com/Leonidas306/MentorMatch/tree/release/1.0.0](https://github.com/Leonidas306/MentorMatch/tree/release/1.0.0)** |
+| PR `release/1.0.0` → `master` | **[https://github.com/Leonidas306/MentorMatch/pull/32](https://github.com/Leonidas306/MentorMatch/pull/32)** |
+| PR de sincronización con `develop` | **[https://github.com/Leonidas306/MentorMatch/pull/33](https://github.com/Leonidas306/MentorMatch/pull/33)** |
+| Etiqueta / release `v1.0.0` | **[https://github.com/Leonidas306/MentorMatch/releases/tag/v1.0.0](https://github.com/Leonidas306/MentorMatch/releases/tag/v1.0.0)** |
 
 ---
 
